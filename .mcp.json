@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "upgrade360": {
+      "type": "http",
+      "url": "https://mcp.upgrade-360.com/mcp/v1"
+    }
+  }
+}
