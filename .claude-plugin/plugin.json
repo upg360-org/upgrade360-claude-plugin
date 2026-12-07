@@ -1,0 +1,16 @@
+{
+  "name": "upgrade360",
+  "displayName": "Upgrade360",
+  "version": "1.0.0",
+  "description": "Connect your assistant to your Upgrade360 account: customer conversations, CRM, automations and sends. Includes ready-made skills for a morning brief, a weekly dashboard, lost-lead analysis, common customer questions, an automation health check and an agent review.",
+  "author": {
+    "name": "Upgrade360",
+    "url": "https://www.upgrade-360.com"
+  },
+  "license": "Proprietary",
+  "documentationUrl": "https://www.upgrade-360.com",
+  "supportUrl": "https://www.upgrade-360.com/en/#demo",
+  "privacyPolicyUrl": "https://www.upgrade-360.com/#/privacy-policy",
+  "termsOfServiceUrl": "https://www.upgrade-360.com/#/terms",
+  "icon": "./logo.png"
+}
