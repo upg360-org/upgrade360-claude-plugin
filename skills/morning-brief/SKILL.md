@@ -1,6 +1,6 @@
 ---
 name: morning-brief
-description: Use when the user asks for a morning brief, a daily summary or what needs attention today in their Upgrade account. Gives who is waiting for an answer, today's and missed reminders, the automation sends going out today and yesterday's message numbers against the same weekday a week earlier.
+description: Use when the user asks for a morning brief, a daily summary or what needs attention today in their Upgrade account. Gives who waits for a person, unanswered new leads, reminders, tasks, tickets to report, failed charges, today's sends and yesterday's numbers.
 ---
 
 # Morning brief
@@ -12,24 +12,32 @@ The user asks for a morning brief, a daily summary, "what's on today" or what ne
 ## Steps
 
 1. Call `list_reminders_due` with no input. Keep `timeZone` from the answer: every date below is a date in that zone. Keep `dueToday` and `missed` for the Reminders section.
-2. Call `list_unanswered_conversations` with `limit: 50` and `since` set to 00:00 of the day 5 days before today, as a date-time with the zone's offset. The tool looks back at most 7 days, and without `since` it starts at today's midnight and misses everyone left waiting overnight. These are the conversations waiting for an answer, longest wait first, each with `minutesWaiting`. While `nextCursor` is not null and you have fewer than 200 conversations, call it again with `cursor` set to that `nextCursor` and the same `since` value to count the rest. If you stop at 200, say "more than 200".
-3. Call `list_upcoming_sends` with no input. Keep the automations whose next send time falls today. Note `paused` (the account's sending is paused) and any row or item with `sessionOff: true` (its number is not connected, so it will not send).
-4. Work out yesterday's date and the date seven days before yesterday (the same weekday one week earlier).
-5. Call `count_messages` with `period: 'day'`, `groupBy: 'direction'`, `from` set to the date a week before yesterday and `to` set to yesterday. Read only the rows of those two days: inbound and outbound messages for each.
-6. Call `count_messages` again with the same `from` and `to` and `period: 'day'`, without `groupBy`. The `conversations` of each day's row is the number of distinct conversations that had messages that day.
+2. Call `what_needs_attention` with no input. It counts what came up in the last 24 hours: conversations waiting for a person, new leads nobody answered, missed reminders, automations whose runs today had failures and tickets fixed but not yet told to the customer, each with a few examples. `numbersDisconnected` and `sendingOff` are the current state.
+3. Call `list_waiting_for_person` with `limit: 50`: every conversation waiting for a person's answer, longest wait first, each with its wait. A bot or automation reply does not count as an answer. While `nextCursor` is not null and you have fewer than 200 conversations, call it again with `cursor` set to that `nextCursor` to count the rest. If you stop at 200, say "more than 200".
+4. Call `list_new_leads` with `fromDate` set to yesterday, `toDate` set to today, `answered: false` and `limit: 50`: the new leads nobody answered yet, newest first. While `nextCursor` is not null and you have fewer than 200 leads, call it again with `cursor` set to that `nextCursor` to count the rest. If you stop at 200, say "more than 200".
+5. Call `list_tasks` with no input: open, overdue and done-today tasks per owner.
+6. Call `list_tickets` with `queue: 'waiting'`: tickets that were fixed and whose customer was not told yet, each with its title and the `chatId` of its conversation.
+7. Call `crm_failed_charges` with no input: card charges failing now in the management system. When it is refused because the account has no management system or the system does not offer it, leave the Money section out without comment.
+8. Call `list_upcoming_sends` with no input. Keep the automations whose next send time falls today. Note `paused` (the account's sending is paused) and any row or item with `sessionOff: true` (its number is not connected, so it will not send). `timedMessages` lists today's timed messages; when it is null, say they could not be read.
+9. Work out yesterday's date and the date seven days before yesterday (the same weekday one week earlier). Call `count_messages` with `period: 'day'`, `groupBy: 'direction'`, `from` set to the date a week before yesterday and `to` set to yesterday. Read only the rows of those two days: inbound and outbound messages for each.
 
 If a step fails, still give the other sections and say which one could not be read.
 
 ## How to present
 
-Four short sections, in this order:
+Short sections, in this order, each left out when it is empty except Waiting:
 
-1. **Waiting for an answer** - say it covers the last 6 days (today and the 5 days before it). The total first, then up to 10 conversations, longest wait first: customer name and how long they have waited, in hours or days rather than minutes.
-2. **Reminders** - today's reminders with their time, then the missed ones. Say "none" for an empty list.
-3. **Going out today** - each automation sending today with its time and recipient count. Flag a paused account or a number that is not connected first.
-4. **Yesterday in numbers** - inbound messages, outbound messages and conversations, each next to the same weekday a week earlier, with the change.
+1. **Needs fixing first** - a number that is not connected or paused sending, from step 2 or step 8.
+2. **Waiting for a person** - the total, then up to 10 conversations, longest wait first: customer name and how long they have waited, in hours or days rather than minutes.
+3. **New leads nobody answered** - how many ("more than 200" when step 4 stopped there), and up to 5 with their source and when they came in.
+4. **Reminders** - today's reminders with their time, then the missed ones.
+5. **Tasks** - open and overdue tasks per owner.
+6. **Tickets to tell customers about** - each ticket's title. Name its customer only when the same `chatId` already came up in another step; do not look up each ticket's conversation.
+7. **Money** - how many charges are failing and their total amount.
+8. **Going out today** - each automation sending today with its time and recipient count, and today's timed messages.
+9. **Yesterday in numbers** - inbound and outbound messages, each next to the same weekday a week earlier, with the change.
 
-Keep it short enough to read in one minute. Do not show phone numbers.
+Keep it short enough to read in one minute. Do not show phone numbers or card digits.
 
 ## Rules
 

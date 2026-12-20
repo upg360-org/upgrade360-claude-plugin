@@ -1,6 +1,6 @@
 ---
 name: lost-lead-analysis
-description: Use when the user asks why leads were lost, or for an analysis of lost, cold or uninterested leads in their Upgrade account. Gives how many leads were lost, their share of all leads, where leads came from and the reasons that repeat in the conversations with lost leads.
+description: Use when the user asks why leads were lost, or for an analysis of lost, cold or uninterested leads in their Upgrade account. Gives how many were lost, the lost reasons the management system records, their sources and what repeats in their conversations.
 ---
 
 # Lost-lead analysis
@@ -9,22 +9,24 @@ description: Use when the user asks why leads were lost, or for an analysis of l
 
 The user asks why leads were lost, which leads were not interested, or for an analysis of lost leads.
 
-The range is the last 30 days: from 29 days before today to today. When the user names a range, use theirs. Dates are calendar dates in the account's time zone.
+The range is the last 30 days: from 29 days before today to today. When the user names a range, use theirs. Dates are calendar dates YYYY-MM-DD in the account's time zone.
 
 ## Steps
 
-1. Call `count_leads` with `period: 'all'` and `groupBy: 'status'` for the range. This shows the account's own status names and how many leads have each. Pick the statuses that mean lost (for example lost, not interested, not relevant, closed without a deal). When no status clearly means lost, ask the user once which ones do, then continue.
-2. Call `count_leads` with `period: 'all'` and `groupBy: 'source'` for the range: where the leads came from. This tool has no status filter, so these are the sources of all new leads in the range, not of the lost ones only.
-3. Call `list_leads` with `status` set to each lost status, first page only. The list shows the most recently changed leads, so it is a way to pick conversations to read, not a count: every number in the answer comes from `count_leads`. Its first page also lists the lost reasons the account offers; use them to name reasons when they fit.
-4. Call `get_conversation_messages` for up to 15 of those leads that have a `chatId`, spread across the lost statuses. Read what the customer said near the end of the conversation.
-5. When the business also marks lost conversations with a conversation status or a label, call `sample_conversations` with that `status` or `labels` value, `messagesFrom: 'end'` and the same range, to read more of them.
+1. Call `crm_lost_leads` with `fromDate` and `toDate` set to the range. It lists the leads the management system marked lost in the range, with name, phone, source, lost reason and date, and a count for each lost reason. When `partial` is true, the list and counts cover only the leads returned; say so. When it is refused because the account has no management system or the system does not offer it, skip to step 2 and work from the lead statuses instead.
+2. Call `count_leads` with `period: 'all'` and `groupBy: 'status'` for the range. This shows the account's own status names and how many leads have each. When step 1 was skipped, pick the statuses that mean lost (for example lost, not interested, not relevant, closed without a deal); when no status clearly means lost, ask the user once which ones do, then continue.
+3. Call `count_leads` with `period: 'all'` and `groupBy: 'source'` for the range: where all new leads came from, to compare with the sources of the lost ones from step 1.
+4. When step 1 was skipped, call `list_leads` with `status` set to each lost status, first page only. The list shows the most recently changed leads, so it is a way to pick conversations to read, not a count.
+5. Pick up to 15 lost leads, spread across the reasons or statuses. For a lead from step 1, call `get_customer_chats` with its `phone`; a lead from step 4 already has a `chatId`. Call `get_conversation_messages` for that conversation and read what the customer said near the end.
+6. When the business also marks lost conversations with a conversation status or a label, call `sample_conversations` with that `status` or `labels` value, `messagesFrom: 'end'` and the same range, to read more of them.
 
 ## How to present
 
 1. **How many were lost** - the number of lost leads and their share of all new leads in the range.
-2. **By source** - new leads per source, and say these are all leads, since lost leads cannot be split by source.
-3. **Why** - three to five reasons that repeat in the conversations, most common first. Give each one or two short quotes. Never show a customer's name or phone number.
-4. **What could be tried** - a few ideas tied to those reasons, written as suggestions.
+2. **Recorded reasons** - the lost reasons from the management system with their counts, most common first. Leave this out when step 1 was skipped.
+3. **By source** - lost leads per source next to all new leads per source, when step 1 gave sources.
+4. **What the conversations show** - three to five reasons that repeat in the conversations, most common first, each with one or two short quotes. Say where they agree or disagree with the recorded reasons. Never show a customer's name or phone number.
+5. **What could be tried** - a few ideas tied to those reasons, written as suggestions.
 
 Say how many conversations you read, so the user knows how far the reasons reach.
 
