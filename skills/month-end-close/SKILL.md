@@ -13,14 +13,14 @@ The month is last calendar month, from its first day to its last. When the user 
 
 ## Steps
 
-1. Call `crm_sales_summary` with `fromDate` and `toDate` set to the month: sales count, price, discount, paid and debt. Call it again for the month before.
-2. Call `crm_debts` with no input: debts open today, with their total.
-3. Call `crm_memberships_expiring` with `fromDate` and `toDate` set to the month: memberships that ended in it. Call it again for the coming month: memberships about to end.
-4. Call `crm_lost_leads` with `fromDate` and `toDate` set to the month: lost leads and the count for each lost reason.
-5. Call `count_leads` with `period: 'month'`, `groupBy: 'source'`, `from` set to the first day of the month before and `to` set to the last day of the month: new leads per source, month by month.
-6. Call `count_conversation_events` with `period: 'month'` and the same two months as `fromDate` and `toDate`: conversations opened, closed and reopened, and the ones agents started.
-7. Call `count_messages` with `period: 'month'`, `groupBy: 'direction'` and the same `from` and `to`: inbound and outbound messages.
-8. Call `measure_reply_times` with `period: 'month'`, `repliedBy: 'human'` and the same `from` and `to`: the median and 90th-percentile wait for a person's reply.
+1. Call `crm_report` with `report: 'sales_summary'`, `fromDate` and `toDate` set to the month: sales count, price, discount, paid and debt. Call it again for the month before.
+2. Call `crm_report` with `report: 'debts'`: debts open today, with their total.
+3. Call `crm_report` with `report: 'memberships_expiring'`, `fromDate` and `toDate` set to the month: memberships that ended in it. Call it again for the coming month: memberships about to end.
+4. Call `crm_report` with `report: 'lost_leads'`, `fromDate` and `toDate` set to the month: lost leads and the count for each lost reason.
+5. Call `count_activity` with `what: 'leads'`, `period: 'month'`, `groupBy: 'source'`, `from` set to the first day of the month before and `to` set to the last day of the month: new leads per source, month by month.
+6. Call `count_activity` with `what: 'conversation_events'`, `period: 'month'` and the same two months as `from` and `to`: conversations opened, closed and reopened, and the ones agents started.
+7. Call `count_activity` with `what: 'messages'`, `period: 'month'`, `groupBy: 'direction'` and the same `from` and `to`: inbound and outbound messages.
+8. Call `measure_times` with `what: 'reply'`, `period: 'month'`, `repliedBy: 'human'` and the same `from` and `to`: the median and 90th-percentile wait for a person's reply.
 
 When an answer from the management system has `partial: true`, say its totals are not complete. When the management system steps are refused because the account has none or the system does not offer the report, leave the Money section out and say so once.
 

@@ -15,7 +15,7 @@ The user asks you to watch the account, check in from time to time, or tell them
 2. Call `what_needs_attention` with `since` set to that marker, or with no input on the first check (it then covers the last 24 hours). A marker older than 7 days counts from 7 days ago.
 3. Keep the new `marker` for the next check. When this check cannot remember it any other way, end the answer with one short line holding it.
 4. When `nothingNew` is true and the numbers and sending are as they were on the last check, the check is done: answer with the single line "Nothing new" (in the user's language) and the marker line when step 3 needs it.
-5. Otherwise, for each list with a count above zero, use its examples. Read further only when the user asks: `list_waiting_for_person` for everyone waiting, `list_new_leads` with `answered: false` for unanswered leads, `list_reminders` for reminders, `summarize_send_failures` for failing automations and `list_tickets` with `queue: 'waiting'` for tickets to tell customers about.
+5. Otherwise, for each list with a count above zero, use its examples. Read further only when the user asks: `list_conversations` with `view: 'waiting_for_person'` for everyone waiting, `list_leads` with `view: 'new'` and `answered: false` for unanswered leads, `list_reminders` for reminders, `summarize_send_failures` for failing automations and `find_tickets` with `source: 'linked'` and `queue: 'waiting'` for tickets to tell customers about.
 
 `numbersDisconnected` and `sendingOff` are the current state, not news: mention them on the first check and when they changed since the last one.
 

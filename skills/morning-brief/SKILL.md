@@ -11,15 +11,15 @@ The user asks for a morning brief, a daily summary, "what's on today" or what ne
 
 ## Steps
 
-1. Call `list_reminders_due` with no input. Keep `timeZone` from the answer: every date below is a date in that zone. Keep `dueToday` and `missed` for the Reminders section.
+1. Call `list_reminders` with `view: 'due'`. Keep `timeZone` from the answer: every date below is a date in that zone. Keep `dueToday` and `missed` for the Reminders section.
 2. Call `what_needs_attention` with no input. It counts what came up in the last 24 hours: conversations waiting for a person, new leads nobody answered, missed reminders, automations whose runs today had failures and tickets fixed but not yet told to the customer, each with a few examples. `numbersDisconnected` and `sendingOff` are the current state.
-3. Call `list_waiting_for_person` with `limit: 50`: every conversation waiting for a person's answer, longest wait first, each with its wait. A bot or automation reply does not count as an answer. While `nextCursor` is not null and you have fewer than 200 conversations, call it again with `cursor` set to that `nextCursor` to count the rest. If you stop at 200, say "more than 200".
-4. Call `list_new_leads` with `fromDate` set to yesterday, `toDate` set to today, `answered: false` and `limit: 50`: the new leads nobody answered yet, newest first. While `nextCursor` is not null and you have fewer than 200 leads, call it again with `cursor` set to that `nextCursor` to count the rest. If you stop at 200, say "more than 200".
-5. Call `list_tasks` with no input: open, overdue and done-today tasks per owner.
-6. Call `list_tickets` with `queue: 'waiting'`: tickets that were fixed and whose customer was not told yet, each with its title and the `chatId` of its conversation.
-7. Call `crm_failed_charges` with no input: card charges failing now in the management system. When it is refused because the account has no management system or the system does not offer it, leave the Money section out without comment.
+3. Call `list_conversations` with `view: 'waiting_for_person'` and `limit: 50`: every conversation waiting for a person's answer, longest wait first, each with its wait. A bot or automation reply does not count as an answer. While `nextCursor` is not null and you have fewer than 200 conversations, call it again with `cursor` set to that `nextCursor` to count the rest. If you stop at 200, say "more than 200".
+4. Call `list_leads` with `view: 'new'`, `fromDate` set to yesterday, `toDate` set to today, `answered: false` and `limit: 50`: the new leads nobody answered yet, newest first. While `nextCursor` is not null and you have fewer than 200 leads, call it again with `cursor` set to that `nextCursor` to count the rest. If you stop at 200, say "more than 200".
+5. Call `search_tasks` with `view: 'scope'`: open, overdue and done-today tasks per owner.
+6. Call `find_tickets` with `source: 'linked'` and `queue: 'waiting'`: tickets that were fixed and whose customer was not told yet, each with its title and the `chatId` of its conversation.
+7. Call `crm_report` with `report: 'failed_charges'`: card charges failing now in the management system. When it is refused because the account has no management system or the system does not offer it, leave the Money section out without comment.
 8. Call `list_upcoming_sends` with no input. Keep the automations whose next send time falls today. Note `paused` (the account's sending is paused) and any row or item with `sessionOff: true` (its number is not connected, so it will not send). `timedMessages` lists today's timed messages; when it is null, say they could not be read.
-9. Work out yesterday's date and the date seven days before yesterday (the same weekday one week earlier). Call `count_messages` with `period: 'day'`, `groupBy: 'direction'`, `from` set to the date a week before yesterday and `to` set to yesterday. Read only the rows of those two days: inbound and outbound messages for each.
+9. Work out yesterday's date and the date seven days before yesterday (the same weekday one week earlier). Call `count_activity` with `what: 'messages'`, `period: 'day'`, `groupBy: 'direction'`, `from` set to the date a week before yesterday and `to` set to yesterday. Read only the rows of those two days: inbound and outbound messages for each.
 
 If a step fails, still give the other sections and say which one could not be read.
 

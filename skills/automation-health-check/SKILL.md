@@ -14,7 +14,7 @@ The range is the last 7 days: from 6 days before today to today. When the user n
 ## Steps
 
 1. Call `list_automations`. It lists every automation with its key name, its items, whether each is on, its send times and its next send time.
-2. For each automation that is on, up to 15, call `get_automation_activity` with `automationName` set to its key name and `from` and `to` set to the range. It counts sends as sent, failed, skipped, unconfirmed and pending.
+2. For each automation that is on, up to 15, call `get_automation` with `automationName` set to its key name, `include: ['activity']`, and `from` and `to` set to the range. It counts sends as sent, failed, skipped, unconfirmed and pending.
 3. Call `list_send_runs` with `from` and `to` set to the range. It lists the runs, newest first, with their counts. While `nextCursor` is not null, call it again with `cursor` set to that `nextCursor` to read the rest. Use it for each automation's last run in the range.
 4. Call `summarize_send_failures` with `from` and `to` set to the range. It counts failed and skipped sends per reason, automation and day.
 

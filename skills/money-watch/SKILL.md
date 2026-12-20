@@ -13,12 +13,12 @@ Memberships ending are read for the next 14 days: from today to 13 days after to
 
 ## Steps
 
-1. Call `crm_failed_charges` with no input: card charges failing now, with member, phone, membership, amount and branch. The report has no dates; it is the state right now.
-2. Call `crm_debts` with no input: open debts, with member, phone, item, debt and when it was created.
-3. Call `crm_memberships_expiring` with `fromDate` and `toDate` set to the range: memberships that end in it, with member, phone, end date and whether they were cancelled.
+1. Call `crm_report` with `report: 'failed_charges'`: card charges failing now, with member, phone, membership, amount and branch. The report has no dates; it is the state right now.
+2. Call `crm_report` with `report: 'debts'`: open debts, with member, phone, item, debt and when it was created.
+3. Call `crm_report` with `report: 'memberships_expiring'`, `fromDate` and `toDate` set to the range: memberships that end in it, with member, phone, end date and whether they were cancelled.
 4. When any answer has `partial: true`, say that the list may be missing rows. When a step is refused because the account has no management system or the system does not offer that report, say so once and continue with the others.
 5. Pick up to 15 people, the largest amounts first, then the memberships ending soonest. For each, call `get_customer_chats` with their `phone` to find the conversations this agent may see. When there are none, say "no conversation".
-6. For a person with a conversation, call `get_conversation_messages` for it, first page only, and note when the last message was and whether the customer was already spoken to about the money.
+6. For a person with a conversation, call `get_conversation` for it with `include: ['messages']`, first page only, and note when the last message was and whether the customer was already spoken to about the money.
 
 ## How to present
 

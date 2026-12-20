@@ -15,11 +15,11 @@ Weeks in the counting tools start on Sunday. When this week starts on a Sunday, 
 
 ## Steps
 
-1. Call `count_messages` with `period: 'day'`, `groupBy: 'direction'`, `from` set to the first day of last week and `to` set to yesterday. This gives the daily inbound and outbound messages for 14 days.
-2. Call `count_messages` with `period: 'week'` (or `period: 'all'` per week, as above) and `groupBy: 'sender'`: messages from customers, agents, the AI and automations.
-3. Call `measure_reply_times` with `period: 'week'` (or `period: 'all'` per week) and `repliedBy: 'anyone'`. Then call it again with `repliedBy: 'human'`. Each row gives `turns`, `answered`, `medianSeconds` and `p90Seconds`.
-4. Call `count_leads` with `period: 'week'` (or `period: 'all'` per week) and `groupBy: 'source'`: new leads per source.
-5. Call `count_conversations` with `groupBy: 'status'`, `from` set to the start of this week and `to` set to the end of yesterday, both as timestamps in the account's time zone. Do the same for last week.
+1. Call `count_activity` with `what: 'messages'`, `period: 'day'`, `groupBy: 'direction'`, `from` set to the first day of last week and `to` set to yesterday. This gives the daily inbound and outbound messages for 14 days.
+2. Call `count_activity` with `what: 'messages'`, `period: 'week'` (or `period: 'all'` per week, as above) and `groupBy: 'sender'`: messages from customers, agents, the AI and automations.
+3. Call `measure_times` with `what: 'reply'`, `period: 'week'` (or `period: 'all'` per week) and `repliedBy: 'anyone'`. Then call it again with `repliedBy: 'human'`. Each row gives `turns`, `answered`, `medianSeconds` and `p90Seconds`.
+4. Call `count_activity` with `what: 'leads'`, `period: 'week'` (or `period: 'all'` per week) and `groupBy: 'source'`: new leads per source.
+5. Call `count_activity` with `what: 'conversations'`, `groupBy: 'status'`, `from` set to the start of this week and `to` set to the end of yesterday, both as timestamps in the account's time zone. Do the same for last week.
 
 ## How to present
 

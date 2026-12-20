@@ -14,22 +14,22 @@ The range is the last 14 days: from 13 days before today to today. Dates are wri
 ## Steps
 
 1. Call `list_automations` and pick the automation the user means; ask when it is not clear. Keep its `automationName` and its items.
-2. Call `get_automation_settings` with `automationId` set to the automationName: download and send times, running days (0 is Sunday), and per item whether it is on, its audience, the statuses it is limited to, the block days after a send, one-time send and the sending number.
+2. Call `get_automation` with the `automationName` and `include: ['settings']`: download and send times, running days (0 is Sunday), and per item whether it is on, its audience, the statuses it is limited to, the block days after a send, one-time send and the sending number.
 3. Call `get_automation` with `automationName`: each item's messages and attached functions.
-4. Call `get_automation_activity` with `automationName` and `from` and `to` set to the range: sent, failed, skipped, unconfirmed and pending.
+4. Call `get_automation` with the `automationName`, `include: ['activity']`, and `from` and `to` set to the range: sent, failed, skipped, unconfirmed and pending.
 5. Call `summarize_send_failures` with `automationName` and the range: failed and skipped sends per reason and day.
 6. Call `list_send_runs` with `automationName` and the range: its runs, newest first, with their counts.
 7. Call `list_automation_blacklist` with `automationId`: its own blocked list with each entry's state. `accountListCount` is how many phones the account's own list blocks for every automation.
 8. Call `preview_automation_recipients` with `automationName` set to an item's name, first page only: when today's list was built and how many rows were blocked.
-9. Call `get_account_status` to check that sending is on and the item's number is connected.
+9. Call `get_account` with `include: ['status']` to check that sending is on and the item's number is connected.
 10. Write the proposed changes, each with the reason from the numbers above and what customers will notice. A change can be:
-    - the time or days, with `update_automation_schedule` (times on a quarter hour, the send time after the download time and more than 20 minutes from now);
-    - the audience, the block days, one-time send or the notice on each send, with `update_automation_settings`;
-    - the message, with `update_automation_message`, from new text, a message the item already has, or an approved template by name (an official number sends only approved templates);
-    - a phone taken off or put on its blocked list, with `remove_from_automation_blacklist` or `add_to_automation_blacklist`;
-    - turning an item off or on, with `pause_automation` or `resume_automation`. Turning off has no end date: it stays off until turned on again.
+    - the time or days, with `update_automation` and `schedule` (times on a quarter hour, the send time after the download time and more than 20 minutes from now);
+    - the audience, the block days, one-time send or the notice on each send, with `update_automation` and `settings`;
+    - the message, with `edit_automation_message` and `action: 'update'`, from new text, a message the item already has, or an approved template by name (an official number sends only approved templates);
+    - a phone taken off or put on its blocked list, with `set_automation_blacklisted`;
+    - turning an item off or on, with `set_automation_sending` (`on: false` or `on: true`). Turning off has no end date: it stays off until turned on again.
 11. Show the proposals and wait for the user's yes on each. Apply one change per call, only the ones they agreed to.
-12. When `resume_automation` answers that it needs confirmation, show its alert and call again with `confirmFirstSend: true` only if the user agrees. An answer of no change means it was already so.
+12. When `set_automation_sending` with `on: true` answers that it needs confirmation, show its alert and call again with `confirmFirstSend: true` only if the user agrees. An answer of no change means it was already so.
 
 ## How to present
 

@@ -11,13 +11,13 @@ The user asks what one agent has on today, how an agent's day is going, or "what
 
 ## Steps
 
-1. Call `list_agents` and find the agent the user means by name. When the user asks about themselves, call `whoami` to learn their agent id. When several agents match a name, ask which one.
-2. Call `list_team_access` to read the agent's current availability status, when it is set.
+1. Call `list_team` with `include: ['access']` and find the agent the user means by name. When the user asks about themselves, call `get_account` to learn their agent id. When several agents match a name, ask which one.
+2. Read the agent's current availability status, when it is set, from the `access` part of that answer.
 3. Call `search_conversations` with `agentIds` set to the agent's id and `limit: 50`: the conversations assigned to them that are not archived, as the inbox shows them. Follow `nextCursor` for up to 4 pages and group them by status.
-4. Call `list_waiting_for_person` with `agentId` set to the agent's id and `limit: 50`: their customers waiting for a person's answer, longest wait first.
+4. Call `list_conversations` with `view: 'waiting_for_person'`, `agentId` set to the agent's id and `limit: 50`: their customers waiting for a person's answer, longest wait first.
 5. Reminders: when the agent is the user, call `list_reminders` with no input. For another agent, skip this step: another person's reminders cannot be read through the assistant.
-6. Call `list_tasks` with no input and keep the groups whose owner is this agent's name. When none match, say the management system lists tasks under other names.
-7. Call `count_agent_actions` with `fromDate` and `toDate` set to today and `agentId` set to the agent's id: what they did in the app today, by action type.
+6. Call `search_tasks` with `view: 'scope'` and keep the groups whose owner is this agent's name. When none match, say the management system lists tasks under other names.
+7. Call `count_activity` with `what: 'agent_actions'`, `from` and `to` set to today and `agentId` set to the agent's id: what they did in the app today, by action type.
 
 If a step fails, still give the other sections and say which one could not be read.
 

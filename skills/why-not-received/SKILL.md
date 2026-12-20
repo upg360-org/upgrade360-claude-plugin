@@ -9,21 +9,21 @@ description: Use when the user asks why a customer did not get an automation's m
 
 The user asks why one customer did not get a message from one automation, or whether an automation will reach them.
 
-You need the customer's phone and the automation. When the user gives a name instead of a phone, call `find_customer` with it and ask which one when several match. When the automation is not clear, call `list_automations` and ask which one.
+You need the customer's phone and the automation. When the user gives a name instead of a phone, call `find_customers` with it as the `query` and ask which one when several match. When the automation is not clear, call `list_automations` and ask which one.
 
 Sends are read for the last 7 days: from 6 days before today to today, at most 14 days. Dates are written YYYY-MM-DD.
 
 ## Steps
 
 1. Call `list_automations` to get the automation's `automationName` and its items, whether each is on, its send times and its next send time.
-2. Call `check_blocked_number` with the `phone` and `automationId` set to the automationName. `blockedNow` says whether it is blocked right now; each block names its list, its dates and its reason.
-3. Call `get_automation_activity` with `automationName`, the `phone`, and `from` and `to` set to the range. It says whether the customer is in the automation's list, was removed from it, or is blocked and by which list.
+2. Call `list_blocked_numbers` with the `phone` and `automationId` set to the automationName. `blockedNow` says whether it is blocked right now; each block names its list, its dates and its reason.
+3. Call `get_automation` with `automationName`, `include: ['activity']`, the `phone`, and `from` and `to` set to the range. It says whether the customer is in the automation's list, was removed from it, or is blocked and by which list.
 4. Call `find_customer_sends` with the `phone` and the same `from` and `to`: every automation send to that phone with its outcome and reason.
 5. When a send failed and the automation sends from an official number, call `get_message_failure_reason` with the `phone` and `at` set to the send's time.
-6. When the customer has no send in the range, call `list_send_runs` with `automationName` and the range, then `list_run_recipients` with the latest run's `runId` and `outcome` set to the recipients that were not sent, to look for their row. Read at most 5 pages.
+6. When the customer has no send in the range, call `list_send_runs` with `automationName` and the range, then `list_send_runs` again with `view: 'recipients'`, the latest run's `runId` and `outcome` set to the recipients that were not sent, to look for their row. Read at most 5 pages.
 7. Call `preview_automation_recipients` with `automationName` set to the item's name and `blocked: true`, first page only: `builtAt` says when today's list was built and the totals say how many were blocked.
-8. Call `get_automation_settings` with `automationId` set to the automationName: running days (0 is Sunday), send time, whether the item is on, its audience and the statuses it is limited to.
-9. Call `get_account_status`: whether the account is sending, and whether the automation's number is connected.
+8. Call `get_automation` with the `automationName` and `include: ['settings']`: running days (0 is Sunday), send time, whether the item is on, its audience and the statuses it is limited to.
+9. Call `get_account` with `include: ['status']`: whether the account is sending, and whether the automation's number is connected.
 
 Stop early once the cause is clear, but always finish step 9: a disconnected number stops everything.
 

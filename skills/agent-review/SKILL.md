@@ -14,8 +14,8 @@ The range is the last 7 days: from 6 days before today to today. When the user n
 ## Steps
 
 1. Call `agent_performance` with `from` and `to` set to the range. Per agent it gives conversations acted on, conversations closed, messages sent and last activity.
-2. Call `count_messages` with `period: 'all'`, `groupBy: 'agent'` and the same `from` and `to`: messages each agent sent in the conversations this agent can see.
-3. Call `measure_reply_times` with `period: 'all'`, `groupBy: 'agent'`, `repliedBy: 'human'` and the same `from` and `to`. Each row gives the median and 90th-percentile wait in seconds.
+2. Call `count_activity` with `what: 'messages'`, `period: 'all'`, `groupBy: 'agent'` and the same `from` and `to`: messages each agent sent in the conversations this agent can see.
+3. Call `measure_times` with `what: 'reply'`, `period: 'all'`, `groupBy: 'agent'`, `repliedBy: 'human'` and the same `from` and `to`. Each row gives the median and 90th-percentile wait in seconds.
 4. Pick up to 5 agents, the most active first. For each, call `sample_conversations` with `assignedAgentId` set to that agent's id, `conversations: 3` and the same `from` and `to`.
 
 ## How to present

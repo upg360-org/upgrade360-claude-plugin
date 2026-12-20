@@ -13,10 +13,10 @@ The leads are the ones that came in from yesterday to today and that nobody answ
 
 ## Steps
 
-1. Call `list_new_leads` with `fromDate` and `toDate` set to the range and `answered: false`. While `nextCursor` is not null and you have fewer than 100 leads, call it again with `cursor` set to that `nextCursor`. Keep only leads with a `chatId`: a lead without one has no conversation this agent may open, so it cannot be assigned here; count those separately.
+1. Call `list_leads` with `view: 'new'`, `fromDate` and `toDate` set to the range and `answered: false`. While `nextCursor` is not null and you have fewer than 100 leads, call it again with `cursor` set to that `nextCursor`. Keep only leads with a `chatId`: a lead without one has no conversation this agent may open, so it cannot be assigned here; count those separately.
 2. For each lead with a `chatId`, at most 50 leads in one run, call `get_conversation` with that `chatId`. When its `assignedAgentName` is not null the lead already has an agent: leave it where it is unless the user asks otherwise. When the conversation is not found, count the lead with those that have no conversation this agent may open. When more than 50 leads have a `chatId`, check and hand out only the first 50 and say how many are left for another run.
-3. Call `list_team_access`. Available agents are active ones whose current availability status does not say they are away, off or on leave. When the user names the agents, use theirs.
-4. For each available agent, call `list_waiting_for_person` with `agentId` set to theirs and `limit: 50`, to see how many customers already wait for them.
+3. Call `list_team` with `include: ['access']`. Available agents are active ones whose current availability status does not say they are away, off or on leave. When the user names the agents, use theirs.
+4. For each available agent, call `list_conversations` with `view: 'waiting_for_person'`, `agentId` set to theirs and `limit: 50`, to see how many customers already wait for them.
 5. Propose a split: spread the leads evenly, giving more to the agents with fewer customers waiting, and keep leads of the same source together when the user asks for that.
 6. Show the proposal and wait for the user's yes. They may move leads between agents first; show the changed split again.
 7. On yes, call `assign_conversations` once per agent with `chatIds` set to that agent's lead chats (at most 50 per call) and `agentId` set to theirs. Each chat answers done, no change, refused or failed.

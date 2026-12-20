@@ -1,7 +1,7 @@
 {
   "name": "upgrade360",
   "displayName": "Upgrade360",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Connect your assistant to your Upgrade360 account: customer conversations, CRM, automations and sends. Includes ready-made skills for daily, weekly and month-end summaries, leads, money, the team, automations and the AI bot; every change is proposed first and made only after your yes. Some tools can also send messages, delete items and block numbers.",
   "author": {
     "name": "Upgrade360",

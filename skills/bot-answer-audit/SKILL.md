@@ -13,10 +13,10 @@ The range is the last 7 days: from 6 days before today to today. When the user n
 
 ## Steps
 
-1. Call `count_ai_activity` with `fromDate` and `toDate` set to the range. Its totals give the bot's answers, drafts left for an agent, handovers to a person and `didNotKnow`, the times it had no answer.
-2. Call `get_ai_agent` to see whether the bot is set up and in which hours it answers, and `list_ai_rules` for its instruction sets and policies by name.
+1. Call `count_activity` with `what: 'ai_activity'` and `from` and `to` set to the range. Its totals give the bot's answers, drafts left for an agent, handovers to a person and `didNotKnow`, the times it had no answer.
+2. Call `get_ai_agent` with `include: ['rules']` to see whether the bot is set up, in which hours it answers, and its instruction sets and policies by name.
 3. Call `search_conversations` with `botHandledFrom` set to 00:00 of the range's first day and `botHandledTo` set to the end of its last day, both as UTC instants ending in Z, and `limit: 20`: conversations the bot answered.
-4. For up to 10 of them, call `get_conversation_messages` with `limit: 30`. Pick the bot's answers: messages sent by the AI. Note when a person wrote right after the bot, which often means they corrected or took over.
+4. For up to 10 of them, call `get_conversation` with `include: ['messages']` and `limit: 30`. Pick the bot's answers: messages sent by the AI. Note when a person wrote right after the bot, which often means they corrected or took over.
 5. For up to 20 of those answers, call `explain_ai_answer` with the `chatId` and `messageId`. It gives the customer's question, the answer as sent, `edited` (a person changed it before it went out), the knowledge items and instruction sets it used, and `basis`: knowledge, scenario or none.
 6. Call `list_ai_learned_items`, first page only: answers the bot picked up from the team's replies that wait for approval. They show where people keep answering instead of the bot.
 
